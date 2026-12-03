@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Plate / Bowl Circle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24c-14.36,0 -26,11.64 -26,26 c0,8.85 4.38,16.67 11,21.36V78c0,2.21 1.79,4 4,4h22c2.21,0 4,-1.79 4,-4V71.36c6.62,-4.69 11,-12.51 11,-21.36C80,35.64 68.36,24 54,24zM50,74v-4h8v4H50zM61.94,62h-15.88c-3.15,-3.54 -5.06,-8.21 -5.06,-13.31 c0,-11.05 8.95,-20 20,-20s20,8.95 20,20C67,53.79 65.09,58.46 61.94,62z"/>
+    <!-- Fork & Spoon Handle Base -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,84h12c1.66,0 3,1.34 3,3s-1.34,3 -3,3H48c-1.66,0 -3,-1.34 -3,-3S46.34,84 48,84z"/>
+</vector>
