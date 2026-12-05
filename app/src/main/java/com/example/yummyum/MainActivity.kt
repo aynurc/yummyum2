@@ -439,7 +439,7 @@ fun PantryScreen() {
                                 "quantity" to (doc.getString("quantity") ?: "1"),
                                 "imageUrl" to (doc.getString("imageUrl") ?: "")
                             )
-                        }
+                        }.distinctBy { cleanIngredientName(it["name"] ?: "") }
                     }
                 }
         }
@@ -537,29 +537,33 @@ fun PantryScreen() {
                 OutlinedButton(
                     onClick = {
                         if (userId.isNotEmpty()) {
-                            val samplePantry = listOf(
-                                mapOf("name" to "Yumurta", "quantity" to "10 Adet", "imageUrl" to "https://images.unsplash.com/photo-1516448702981-d419363a032d"),
-                                mapOf("name" to "Domates", "quantity" to "5 Adet", "imageUrl" to "https://images.unsplash.com/photo-1592924357228-91a4daadcfea"),
-                                mapOf("name" to "Makarna", "quantity" to "2 Paket", "imageUrl" to "https://images.unsplash.com/photo-1551183053-bf91a1d81141"),
-                                mapOf("name" to "Tavuk Göğsü", "quantity" to "500g", "imageUrl" to "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b"),
-                                mapOf("name" to "Dana Kıyma", "quantity" to "400g", "imageUrl" to "https://images.unsplash.com/photo-1607305387299-a3d9611cd469"),
-                                mapOf("name" to "Yoğurt", "quantity" to "1 Kase", "imageUrl" to "https://images.unsplash.com/photo-1488477181946-6428a0291777"),
-                                mapOf("name" to "Un", "quantity" to "1 kg", "imageUrl" to "https://images.unsplash.com/photo-1509440159596-0249088772ff"),
-                                mapOf("name" to "Beyaz Peynir", "quantity" to "250g", "imageUrl" to "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d"),
-                                mapOf("name" to "Kuru Soğan", "quantity" to "4 Adet", "imageUrl" to "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb"),
-                                mapOf("name" to "Patates", "quantity" to "1 kg", "imageUrl" to "https://images.unsplash.com/photo-1518977676601-b53f82aba655"),
-                                mapOf("name" to "Sivri Biber", "quantity" to "6 Adet", "imageUrl" to "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83"),
-                                mapOf("name" to "Tereyağı", "quantity" to "200g", "imageUrl" to "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d"),
-                                mapOf("name" to "Zeytinyağı", "quantity" to "1 Şişe", "imageUrl" to "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5"),
-                                mapOf("name" to "Kırmızı Mercimek", "quantity" to "1 Paket", "imageUrl" to "https://images.unsplash.com/photo-1547592166-23ac45744acd"),
-                                mapOf("name" to "Pirinç", "quantity" to "1 kg", "imageUrl" to "https://images.unsplash.com/photo-1586201375761-83865001e31c"),
-                                mapOf("name" to "Salça", "quantity" to "1 Kavanoz", "imageUrl" to "https://images.unsplash.com/photo-1534939561126-855b8675edd7"),
-                                mapOf("name" to "Taze Maydanoz", "quantity" to "1 Demet", "imageUrl" to "https://images.unsplash.com/photo-1588879460618-924a0b27b3b6"),
-                                mapOf("name" to "Salatalık", "quantity" to "4 Adet", "imageUrl" to "https://images.unsplash.com/photo-1449300079323-02e209d9d3a6"),
-                                mapOf("name" to "Limon", "quantity" to "3 Adet", "imageUrl" to "https://images.unsplash.com/photo-1534531148831-77b3117462fa"),
-                                mapOf("name" to "Süt", "quantity" to "1 Litre", "imageUrl" to "https://images.unsplash.com/photo-1550583724-b2692b85b150")
-                            )
-                            samplePantry.forEach { db.collection("users").document(userId).collection("pantry").add(it) }
+                            db.collection("users").document(userId).collection("pantry").get()
+                                .addOnSuccessListener { snap ->
+                                    snap.documents.forEach { doc -> doc.reference.delete() }
+                                    val samplePantry = listOf(
+                                        mapOf("name" to "Yumurta", "quantity" to "10 Adet", "imageUrl" to "https://images.unsplash.com/photo-1516448702981-d419363a032d"),
+                                        mapOf("name" to "Domates", "quantity" to "5 Adet", "imageUrl" to "https://images.unsplash.com/photo-1592924357228-91a4daadcfea"),
+                                        mapOf("name" to "Makarna", "quantity" to "2 Paket", "imageUrl" to "https://images.unsplash.com/photo-1551183053-bf91a1d81141"),
+                                        mapOf("name" to "Tavuk Göğsü", "quantity" to "500g", "imageUrl" to "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b"),
+                                        mapOf("name" to "Dana Kıyma", "quantity" to "400g", "imageUrl" to "https://images.unsplash.com/photo-1607305387299-a3d9611cd469"),
+                                        mapOf("name" to "Yoğurt", "quantity" to "1 Kase", "imageUrl" to "https://images.unsplash.com/photo-1488477181946-6428a0291777"),
+                                        mapOf("name" to "Un", "quantity" to "1 kg", "imageUrl" to "https://images.unsplash.com/photo-1509440159596-0249088772ff"),
+                                        mapOf("name" to "Beyaz Peynir", "quantity" to "250g", "imageUrl" to "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d"),
+                                        mapOf("name" to "Kuru Soğan", "quantity" to "4 Adet", "imageUrl" to "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb"),
+                                        mapOf("name" to "Patates", "quantity" to "1 kg", "imageUrl" to "https://images.unsplash.com/photo-1518977676601-b53f82aba655"),
+                                        mapOf("name" to "Sivri Biber", "quantity" to "6 Adet", "imageUrl" to "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83"),
+                                        mapOf("name" to "Tereyağı", "quantity" to "200g", "imageUrl" to "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d"),
+                                        mapOf("name" to "Zeytinyağı", "quantity" to "1 Şişe", "imageUrl" to "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5"),
+                                        mapOf("name" to "Kırmızı Mercimek", "quantity" to "1 Paket", "imageUrl" to "https://images.unsplash.com/photo-1547592166-23ac45744acd"),
+                                        mapOf("name" to "Pirinç", "quantity" to "1 kg", "imageUrl" to "https://images.unsplash.com/photo-1586201375761-83865001e31c"),
+                                        mapOf("name" to "Salça", "quantity" to "1 Kavanoz", "imageUrl" to "https://images.unsplash.com/photo-1534939561126-855b8675edd7"),
+                                        mapOf("name" to "Taze Maydanoz", "quantity" to "1 Demet", "imageUrl" to "https://images.unsplash.com/photo-1588879460618-924a0b27b3b6"),
+                                        mapOf("name" to "Salatalık", "quantity" to "4 Adet", "imageUrl" to "https://images.unsplash.com/photo-1449300079323-02e209d9d3a6"),
+                                        mapOf("name" to "Limon", "quantity" to "3 Adet", "imageUrl" to "https://images.unsplash.com/photo-1534531148831-77b3117462fa"),
+                                        mapOf("name" to "Süt", "quantity" to "1 Litre", "imageUrl" to "https://images.unsplash.com/photo-1550583724-b2692b85b150")
+                                    )
+                                    samplePantry.forEach { db.collection("users").document(userId).collection("pantry").add(it) }
+                                }
                         }
                     },
                     modifier = Modifier.fillMaxWidth().height(42.dp),
