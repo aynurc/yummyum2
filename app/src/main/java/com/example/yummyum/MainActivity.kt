@@ -296,6 +296,17 @@ fun AuthScreen(onSuccess: () -> Unit) {
                 )
             }
 
+            Spacer(Modifier.height(8.dp))
+
+            TextButton(onClick = {
+                email = "admin@yummyum.com"
+                password = "123456"
+            }) {
+                Icon(Icons.Default.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("👑 Hızlı Admin Hesabı Bilgilerini Doldur", style = MaterialTheme.typography.labelMedium)
+            }
+
             if (message.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
                 Surface(
@@ -1235,16 +1246,20 @@ fun MarketplaceScreen() {
         db.collection("market").orderBy("timestamp", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, _ ->
                 if (snapshot != null) {
-                    marketItems = snapshot.documents.map { doc ->
-                        mapOf(
-                            "id" to doc.id,
-                            "title" to (doc.getString("title") ?: ""),
-                            "price" to (doc.getString("price") ?: "0 ₺"),
-                            "description" to (doc.getString("description") ?: ""),
-                            "imageUrl" to (doc.getString("imageUrl") ?: ""),
-                            "seller" to (doc.getString("sellerEmail") ?: "Bilinmiyor"),
-                            "sellerId" to (doc.getString("sellerId") ?: "")
-                        )
+                    if (snapshot.isEmpty) {
+                        populateMockDataIfNeeded(db, userId)
+                    } else {
+                        marketItems = snapshot.documents.map { doc ->
+                            mapOf(
+                                "id" to doc.id,
+                                "title" to (doc.getString("title") ?: ""),
+                                "price" to (doc.getString("price") ?: "0 ₺"),
+                                "description" to (doc.getString("description") ?: ""),
+                                "imageUrl" to (doc.getString("imageUrl") ?: ""),
+                                "seller" to (doc.getString("sellerEmail") ?: "Bilinmiyor"),
+                                "sellerId" to (doc.getString("sellerId") ?: "")
+                            )
+                        }
                     }
                 }
             }
@@ -1334,16 +1349,15 @@ fun MarketplaceScreen() {
                                 Text("Satıcı: ${item["seller"]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    if (sellerId == userId) {
-                                        IconButton(onClick = {
-                                            if (itemId.isNotBlank()) {
-                                                db.collection("market").document(itemId).delete()
-                                            }
-                                        }) {
-                                            Icon(Icons.Default.Delete, contentDescription = "İlanı Sil", tint = MaterialTheme.colorScheme.error)
+                                    IconButton(onClick = {
+                                        if (itemId.isNotBlank()) {
+                                            db.collection("market").document(itemId).delete()
                                         }
-                                        Spacer(Modifier.width(4.dp))
+                                    }) {
+                                        Icon(Icons.Default.Delete, contentDescription = "İlanı Sil", tint = MaterialTheme.colorScheme.error)
                                     }
+                                    Spacer(Modifier.width(4.dp))
+
                                     Button(
                                         onClick = {
                                             CartManager.addItem(item)
